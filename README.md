@@ -1,2 +1,535 @@
-# V2V-Blind-Curve-Collision-Warning
-A QNX 8.0-based real-time V2V collision prediction and safety advisory system integrated with a MATLAB vehicle digital twin.
+# V2V Blind-Curve Collision Warning and Safety Advisory System
+
+### A QNX Neutrino RTOS-Based, Delay-Aware Vehicle-to-Vehicle Collision Prediction System
+
+![Project](docs/images/system_architecture.png)
+
+**Version:** 1.0.0  
+**Hackathon:** BlackBerry QNX – QNX Global Developer Hackathon 2026  
+**Category:** Automotive & Mobility  
+**Target Platform:** QNX Neutrino RTOS 8.0 (x86_64 QNX VM)  
+**Host Platform:** Windows  
+**Development Environment:** QNX Momentics IDE, MATLAB R2025b  
+**Languages:** C, MATLAB  
+**Communication:** UDP  
+**Scheduling:** POSIX Threads – SCHED_FIFO
+
+---
+
+## 1. Project Overview
+
+Blind curves and hairpin bends create significant collision risks because approaching vehicles may remain hidden by road geometry, vegetation and other obstacles.
+
+Vehicle-to-Vehicle (V2V) communication can provide early awareness of approaching vehicles. However, communication delays, packet loss and outdated vehicle-state information can affect collision prediction accuracy.
+
+The **V2V Blind-Curve Collision Warning and Safety Advisory System** is a software prototype designed to predict potential vehicle conflicts by estimating future trajectories while compensating for communication delay.
+
+The system integrates a MATLAB-based vehicle digital twin with a multi-threaded application running on QNX Neutrino RTOS 8.0.
+
+MATLAB simulates the road environment, vehicle dynamics and V2V communication channel, while QNX performs real-time vehicle-state processing, trajectory prediction, collision assessment and safety advisory generation.
+
+The application generates three warning states:
+
+- **HIGH:** A potential collision is predicted.
+- **CLEAR:** No collision condition is detected within the configured threshold.
+- **STALE:** Vehicle-state information is outdated or unavailable.
+
+When a HIGH warning is generated, the QNX application evaluates possible safety manoeuvres and recommends an appropriate advisory to the simulated driver.
+
+The proposed architecture operates using V2V communication without requiring additional roadside infrastructure.
+
+## 2. Key Features
+
+- **Delay-aware collision prediction:** Compensates for the age of received vehicle-state information before predicting future positions.
+- **CTRV trajectory prediction:** Uses the Constant Turn Rate and Velocity model to estimate future vehicle trajectories.
+- **Real-time execution:** Performs collision prediction at 20 Hz using an absolute periodic schedule.
+- **Multi-threaded architecture:** Separates communication, state estimation, collision prediction and warning management.
+- **Communication robustness:** Handles packet validation, sequence checking, sender restarts and stale-message detection.
+- **Safety advisory generation:** Evaluates five candidate manoeuvres for Vehicle A during a HIGH warning condition.
+- **MATLAB digital twin:** Provides scenario generation, vehicle simulation, communication-channel modelling and visualisation.
+- **Two operating modes:** Supports offline MATLAB simulation and QNX-connected real-time operation.
+
+## 3. System Architecture
+
+The system consists of two major software components communicating through UDP.
+
+1. **MATLAB Digital Twin:** Simulates the road environment, vehicle dynamics and V2V communication channel.
+2. **QNX Neutrino RTOS Application:** Processes received vehicle states, estimates message age, predicts trajectories and generates collision warnings and safety advisories.
+
+### 3.1 Overall System Architecture
+
+![System Block Diagram](docs/images/system_architecture.png)
+
+The MATLAB digital twin provides vehicle-state information to QNX. The QNX application processes the received information and transmits collision warnings, safety advisories and trajectory diagnostics back to MATLAB.
+
+### 3.2 UDP Communication Interface
+
+| Direction | Port | Function |
+|---|---:|---|
+| MATLAB → QNX | 5000 | Vehicle-state information |
+| MATLAB ↔ QNX | 5000 | Clock synchronisation |
+| QNX → MATLAB | 5001 | Collision warnings and safety advisories |
+| QNX → MATLAB | 5002 | CTRV prediction diagnostics |
+
+**Vehicle-state message:**
+
+```text
+VEHICLE_A|VEHICLE_B,seq,x_m,y_m,
+speed_mps,heading_deg,generation_time_ns
+```
+
+**Warning message:**
+
+```text
+V2V_WARNING,VEHICLE_A,VEHICLE_B,
+HIGH|CLEAR|STALE,min_m,tcpa_s,ageA_s,ageB_s
+```
+
+**Safety advisory message:**
+
+```text
+V2V_SAFETY_PATH,VEHICLE_A,
+BRAKE|LEFT|RIGHT,lat_shift_m,decel_mps2,min_m
+```
+
+The communication interface also implements a TIME_SYNC request-response exchange to map MATLAB simulation timestamps to the QNX clock domain.
+
+## 4. QNX Real-Time Implementation
+
+The QNX application is implemented in C using POSIX threads and real-time scheduling.
+
+The application consists of four independent worker threads, each responsible for a specific stage of the collision-warning pipeline.
+
+### 4.1 Multi-Threaded Architecture
+
+| Thread | Priority | Responsibility |
+|---|---:|---|
+| Communication Thread | 25 | UDP reception, packet validation, timestamp processing and yaw-rate estimation |
+| State Estimation Thread | 20 | Publishes updated vehicle states to the prediction module |
+| Warning Management Thread | 15 | Processes prediction results and generates warning/advisory messages |
+| CTRV Prediction Thread | 10 | Performs periodic trajectory prediction and collision assessment |
+
+All four worker threads use `SCHED_FIFO` scheduling.
+
+The application uses:
+
+- `pthread_create()` for worker-thread creation.
+- `pthread_cond_wait()` and condition variables for event-driven synchronisation.
+- Mutex protection with priority inheritance for shared vehicle-state access.
+- `clock_nanosleep()` with `CLOCK_MONOTONIC` and `TIMER_ABSTIME` for periodic prediction releases.
+- Signal handling for controlled application shutdown.
+
+The collision-prediction thread executes every 50 ms, corresponding to a 20 Hz prediction frequency.
+
+### 4.2 QNX RTOS Architecture and Synchronisation
+
+![QNX RTOS Architecture](docs/images/qnx_rtos_architecture.png)
+
+### 4.3 Thread Control Flow
+
+![QNX Thread Control Flow](docs/images/thread_control_flow.png)
+
+## 5. Collision Prediction Methodology
+
+The QNX application follows a five-stage prediction pipeline.
+
+### 5.1 Turn-Rate Estimation
+
+Vehicle yaw rate is estimated using the change in heading between consecutive timestamped vehicle-state messages.
+
+The heading difference is wrapped to the range of ±180°. Invalid timestamp intervals and excessive yaw rates are rejected.
+
+### 5.2 Communication-Delay Compensation
+
+Each received vehicle state contains a generation timestamp.
+
+The application calculates the age of the received information and propagates the vehicle state forward before performing trajectory prediction.
+
+Two time measurements are maintained:
+
+- **Generation age:** Used for prediction compensation and capped at 1.0 second.
+- **Receive age:** Used for freshness monitoring.
+
+If either vehicle's receive age exceeds 500 ms, the application generates a STALE status.
+
+### 5.3 CTRV Trajectory Prediction
+
+The Constant Turn Rate and Velocity (CTRV) model estimates future vehicle positions using position, speed, heading and yaw rate.
+
+For non-zero yaw rate:
+
+\[
+x(t)=x_0+\frac{v}{\omega}
+[\sin(\theta_0+\omega t)-\sin\theta_0]
+\]
+
+\[
+y(t)=y_0-\frac{v}{\omega}
+[\cos(\theta_0+\omega t)-\cos\theta_0]
+\]
+
+A straight-line model is used when the yaw rate approaches zero.
+
+### 5.4 Closest Point of Approach
+
+The application evaluates predicted vehicle separation over a five-second horizon.
+
+| Parameter | Value |
+|---|---:|
+| Prediction horizon | 5 seconds |
+| Sampling interval | 0.02 seconds |
+| Prediction samples | 251 |
+| Refinement method | Golden-section search |
+| Refinement iterations | 30 |
+
+The algorithm identifies the minimum predicted separation and the corresponding Time to Closest Point of Approach (TCPA).
+
+### 5.5 Warning and Safety Advisory
+
+The warning-management module classifies prediction results as HIGH, CLEAR or STALE.
+
+When a HIGH condition occurs, the application evaluates five possible manoeuvres for Vehicle A:
+
+1. Brake in lane.
+2. Kerb-side shift of 1.5 m with braking.
+3. Kerb-side shift of 2.2 m with moderate braking.
+4. Kerb-side shift of 2.2 m with firm braking.
+5. Kerb-side shift of 2.2 m with hard braking.
+
+Each manoeuvre begins after a 0.25-second reaction time and is evaluated against the predicted trajectory of Vehicle B.
+
+Candidates exceeding the configured lateral-acceleration limit are rejected.
+
+The selected advisory is transmitted to MATLAB for visualisation and simulated driver response.
+
+The application is advisory-only. It does not issue actual steering or braking commands.
+
+## 6. MATLAB Vehicle Digital Twin
+
+The digital twin is developed using MATLAB R2025b.
+
+It provides a simulated environment for evaluating vehicle interactions, communication conditions and collision-warning behaviour.
+
+### 6.1 Main Modules
+
+| MATLAB Component | Function |
+|---|---|
+| `V2VDigitalTwinApp.m` | Main interactive application |
+| `CurvedRoadModel.m` | Sinusoidal, circular-arc and hairpin road geometries |
+| `VehicleTwinPlant.m` | Ground-truth vehicle dynamics |
+| `V2VChannelSimulator.m` | GPS noise, communication delay, jitter and packet loss |
+| `TrajectoryPredictor.m` | Offline CV, CTRV and uncertainty-aware prediction |
+| `SafetyPathPlanner.m` | Offline escape manoeuvre planning |
+| `VirtualWarningResponse.m` | Simulated driver response |
+| `QNXUdpBridge.m` | UDP communication and clock synchronisation |
+| `DigitalTwinEvaluator.m` | Benchmarking, parameter sweeps and evaluation |
+| `OfflineFleetSimulator.m` | Additional display-only vehicle simulation |
+
+### 6.2 Operating Modes
+
+**Offline MATLAB Mode**
+
+In offline mode, trajectory prediction and safety-path planning execute within MATLAB.
+
+This mode supports:
+- Different road geometries.
+- Vehicle-speed variation.
+- Communication-delay and packet-loss experiments.
+- CV, CTRV and uncertainty-aware model comparison.
+- Safety-path planning and simulated driver response.
+
+**QNX-Connected Mode**
+
+In QNX-connected mode, MATLAB acts as the simulated environment while QNX performs vehicle-state processing, trajectory prediction and warning generation.
+
+The digital twin displays:
+- QNX warning status.
+- Predicted minimum separation.
+- Time to closest approach.
+- QNX-predicted vehicle paths.
+- Safety-path advisories.
+- Simulation pacing and communication information.
+
+The MATLAB simulated driver can follow the QNX-generated advisory.
+
+## 7. Real-Time Scheduling and Performance
+
+The QNX application uses a 50 ms periodic prediction schedule.
+
+### Scheduling Timeline
+
+![QNX Scheduling Timeline](docs/images/scheduling_timeline.png)
+
+Absolute-time scheduling using `CLOCK_MONOTONIC` and `TIMER_ABSTIME` prevents cumulative release-time drift.
+
+### 7.1 First Live QNX VM Run
+
+The first recorded live QNX virtual-machine run produced the following observations:
+
+| Parameter | Observed Result |
+|---|---:|
+| Prediction cycles | 7,675 |
+| Missed releases | 0 |
+| Prediction period | 50 ms |
+| Collision calculation – mean | 0.045 ms |
+| Collision calculation – maximum | 0.859 ms |
+| Maximum advisory planning time | 0.866 ms |
+| Maximum release lateness | 25.2 ms |
+| Malformed packets | 0 |
+| Out-of-order packets | 0 |
+| Future-timestamped packets | 0 |
+
+These values represent measured observations from a QNX virtual-machine run. They are not worst-case execution-time guarantees.
+
+## 8. Experimental Validation
+
+The prototype includes software-based experiments to evaluate communication-delay compensation, warning generation, communication robustness and simulated collision avoidance.
+
+### 8.1 Delay Compensation Experiment
+
+A software loopback experiment was conducted using 300 ms communication delay.
+
+| Configuration | TCPA Error |
+|---|---:|
+| Delay compensation enabled | Within 4 ms |
+| Delay compensation disabled | 0.28 seconds late |
+
+The results demonstrate the importance of compensating for message age before predicting future vehicle trajectories.
+
+### 8.2 Closed-Loop Collision Avoidance
+
+A simulated head-on collision scenario was evaluated under two conditions.
+
+| Scenario | Minimum Centre-to-Centre Separation |
+|---|---:|
+| Driver ignores safety advisory | 0.08 m |
+| Driver follows QNX advisory | 2.20 m |
+
+The simulated collision was avoided when the MATLAB driver followed the safety advisory generated by QNX.
+
+### 8.3 Communication Robustness Tests
+
+The experimental programme includes:
+
+- Communication-delay testing at 0, 100, 200, 300 and 400 ms.
+- 20% packet-loss testing.
+- One-second burst communication blackout.
+- STALE detection and recovery.
+- Sequence-number restart handling.
+- HIGH and CLEAR warning transitions.
+
+Results from earlier Constant Velocity experiments are distinguished from measurements of the final CTRV implementation.
+
+## 9. Repository Structure
+
+```text
+V2V-Blind-Curve-Collision-Warning/
+│
+├── README.md
+├── LICENSE
+├── CHANGELOG.md
+│
+├── matlab_digital_twin/
+│   ├── launch_twin.m
+│   ├── V2VDigitalTwinApp.m
+│   │
+│   ├── src/
+│   │   ├── CurvedRoadModel.m
+│   │   ├── VehicleTwinPlant.m
+│   │   ├── V2VChannelSimulator.m
+│   │   ├── TrajectoryPredictor.m
+│   │   ├── SafetyPathPlanner.m
+│   │   ├── VirtualWarningResponse.m
+│   │   ├── QNXUdpBridge.m
+│   │   ├── DigitalTwinEvaluator.m
+│   │   └── OfflineFleetSimulator.m
+│   │
+│   └── tests/
+│       └── run_twin_verification.m
+│
+├── qnx_rtos/
+│   ├── README.md
+│   └── v2v_blind_curve_warning.c
+│
+├── docs/
+│   └── images/
+│       ├── system_architecture.png
+│       ├── qnx_rtos_architecture.png
+│       ├── thread_control_flow.png
+│       └── scheduling_timeline.png
+│
+└── results/
+    ├── qnx_timing/
+    ├── delay_compensation/
+    └── collision_scenarios/
+```
+
+The `results/` directory is reserved for exported experimental logs, plots and supporting evidence.
+
+## 10. Build and Execution Instructions
+
+### 10.1 Development Requirements
+
+**QNX Target**
+
+- QNX Neutrino RTOS 8.0.
+- QNX Momentics IDE.
+- Compatible QNX 8.0 Software Development Platform toolchain.
+- x86_64 QNX virtual machine or another supported target.
+- UDP networking enabled.
+
+**MATLAB Host**
+
+- MATLAB R2025b.
+- Windows host environment.
+- UDP communication capability.
+
+### 10.2 MATLAB Verification
+
+Open MATLAB R2025b and set the Current Folder to `matlab_digital_twin`.
+
+Run the verification suite:
+
+```matlab
+run('tests/run_twin_verification.m')
+```
+
+The expected final output is:
+
+```text
+ALL V2V DIGITAL TWIN CHECKS PASSED
+```
+
+**Verification status:** This test suite must be executed on the final package before claiming that all MATLAB checks have passed.
+
+### 10.3 MATLAB Offline Demonstration
+
+Launch the application:
+
+```matlab
+launch_twin
+```
+
+1. Open Scenario Builder.
+2. Select the road geometry and vehicle parameters.
+3. Select Offline Simulation.
+4. Click Run Scenario.
+5. Enable Driver Follows Advisory on A to observe the simulated avoidance manoeuvre.
+
+### 10.4 QNX Application Build
+
+1. Open QNX Momentics IDE.
+2. Create a QNX C project targeting QNX 8.0.
+3. Configure the project for the target architecture, such as x86_64 for the VM.
+4. Add `v2v_blind_curve_warning.c` as the source file.
+5. Link the math library (`m`) and socket library (`socket`) if required by the selected SDP.
+6. Build the executable.
+7. Deploy the executable to the QNX target.
+
+### 10.5 QNX Application Execution
+
+Configure the MATLAB host IP address as seen from the QNX virtual machine:
+
+```sh
+export V2V_OUTPUT_HOST=192.168.93.1
+```
+
+Run the application:
+
+```sh
+./v2v_blind_curve_warning
+```
+
+The application runs until Ctrl+C by default.
+
+Optional execution settings:
+
+```sh
+V2V_RUN_SECONDS=120 ./v2v_blind_curve_warning
+
+V2V_DELAY_COMP=0 ./v2v_blind_curve_warning
+
+V2V_ADVISORY=0 ./v2v_blind_curve_warning
+
+V2V_TRAFFIC_SIDE=RIGHT ./v2v_blind_curve_warning
+```
+
+### 10.6 QNX-Connected MATLAB Demonstration
+
+1. Start the QNX application on the QNX VM.
+2. Launch the MATLAB digital twin.
+3. Select QNX VM sender as the operating mode.
+4. Configure the QNX IP address and UDP port 5000.
+5. Start the scenario.
+6. Verify clock synchronisation and simulation pacing.
+7. Observe QNX CLEAR and HIGH warning transitions.
+8. Enable the simulated driver response to observe the QNX advisory.
+9. Export the live log using Export Live Log (CSV).
+
+For additional QNX configuration and runtime settings, refer to [`qnx_rtos/README.md`](qnx_rtos/README.md).
+
+## 11. Verification Status
+
+### Completed
+
+- MATLAB digital-twin and QNX source-code integration in the v1.0.0 package.
+- QNX C source compilation using GCC 13 on Linux.
+- QNX virtual-machine timing experiment: 7,675 cycles and zero missed releases.
+- Linux loopback tests using the actual QNX application binary and a Python communication stand-in.
+- Sequence restart, packet-order validation and future-timestamp handling checks.
+- Delay-compensation comparison at 300 ms.
+- Simulated closed-loop collision avoidance when the driver follows the advisory.
+
+### Pending
+
+- Execute the MATLAB verification suite on MATLAB R2025b.
+- Perform a final real-time-paced MATLAB-to-QNX demonstration.
+- Capture and preserve the final end-to-end execution logs.
+- Complete the public repository build and installation verification.
+
+## 12. Current Limitations
+
+The current implementation is a software prototype.
+
+- No physical vehicle or embedded automotive hardware validation has been performed.
+- The QNX application currently supports two vehicles.
+- QNX advisory planning does not use a road map or lane-boundary model.
+- Uncertainty-aware pre-warning is available in offline MATLAB mode but is not integrated into the QNX implementation.
+- The collision threshold currently uses centre-to-centre separation rather than vehicle-body overlap.
+- QNX does not directly control steering or braking.
+- Timing observations from a virtual machine do not establish a hard real-time guarantee or automotive safety certification.
+
+## 13. Future Development
+
+The planned development priorities include:
+
+1. Integrating uncertainty-aware collision prediction into QNX.
+2. Implementing Kalman or Unscented Kalman filtering for vehicle-state estimation.
+3. Introducing road geometry and lane-boundary constraints into safety advisory planning.
+4. Implementing vehicle-dimension-aware collision assessment.
+5. Extending the architecture to multiple vehicles.
+6. Validating execution timing on embedded QNX hardware.
+7. Integrating V2V communication hardware such as DSRC or C-V2X.
+8. Exploring hardware-in-the-loop testing and automotive ECU integration.
+
+## 14. Project Contribution
+
+The project demonstrates the integration of vehicle digital-twin simulation, real-time operating-system concepts, communication-delay compensation and trajectory-based collision prediction.
+
+Its primary contribution is a QNX-based V2V collision-warning prototype that evaluates future vehicle conflicts using timestamp-aware vehicle-state information rather than relying solely on the latest received positions.
+
+The system provides a software foundation for further research into reliable V2V collision warning under limited visibility and imperfect communication conditions.
+
+## 15. Acknowledgements and Licence
+
+Developed as an independent project for the **BlackBerry QNX – QNX Global Developer Hackathon 2026**.
+
+**Category:** Automotive & Mobility
+
+**Author:** Visham Kumar V
+
+**Licence:** See the repository's `LICENSE` file.
+
+---
+
+**Disclaimer:** This project is intended for research and demonstration purposes. It is not a certified automotive safety system and must not be used as a substitute for production vehicle safety systems.
