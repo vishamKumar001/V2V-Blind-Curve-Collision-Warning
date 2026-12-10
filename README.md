@@ -58,7 +58,7 @@ The system consists of two major software components communicating through UDP.
 
 ### 3.1 Overall System Architecture
 
-![System Block Diagram](docs/BlindCurve_V2V_RTOS_1_Architecture_and_Synchronisation_v1.0.png)
+![System Block Diagram](docs/BlindCurve_V2V_System_Block_Diagram_v1.0.png)
 
 The MATLAB digital twin provides vehicle-state information to QNX. The QNX application processes the received information and transmits collision warnings, safety advisories and trajectory diagnostics back to MATLAB.
 
@@ -123,11 +123,11 @@ The collision-prediction thread executes every 50 ms, corresponding to a 20 Hz p
 
 ### 4.2 QNX RTOS Architecture and Synchronisation
 
-![QNX RTOS Architecture](docs/images/qnx_rtos_architecture.png)
+![QNX RTOS Architecture](docs/BlindCurve_V2V_RTOS_1_Architecture_and_Synchronisation_v1.0.png)
 
 ### 4.3 Thread Control Flow
 
-![QNX Thread Control Flow](docs/images/thread_control_flow.png)
+![QNX Thread Control Flow](docs/BlindCurve_V2V_RTOS_2_Thread_Control_Flow_v1.0.png)
 
 ## 5. Collision Prediction Methodology
 
@@ -258,7 +258,7 @@ The QNX application uses a 50 ms periodic prediction schedule.
 
 ### Scheduling Timeline
 
-![QNX Scheduling Timeline](docs/images/scheduling_timeline.png)
+![QNX Scheduling Timeline](docs/BlindCurve_V2V_RTOS_3_Scheduling_Timeline_v1.0.png)
 
 Absolute-time scheduling using `CLOCK_MONOTONIC` and `TIMER_ABSTIME` prevents cumulative release-time drift.
 
