@@ -479,12 +479,6 @@ For additional QNX configuration and runtime settings, refer to [`qnx_rtos/READM
 - Delay-compensation comparison at 300 ms.
 - Simulated closed-loop collision avoidance when the driver follows the advisory.
 
-### Pending
-
-- Execute the MATLAB verification suite on MATLAB R2025b.
-- Perform a final real-time-paced MATLAB-to-QNX demonstration.
-- Capture and preserve the final end-to-end execution logs.
-- Complete the public repository build and installation verification.
 
 
 ## 12. Future Development
