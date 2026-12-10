@@ -352,11 +352,10 @@ V2V-Blind-Curve-Collision-Warning/
 │   └── v2v_blind_curve_warning.c
 │
 ├── docs/
-│   └── images/
-│       ├── system_architecture.png
-│       ├── qnx_rtos_architecture.png
-│       ├── thread_control_flow.png
-│       └── scheduling_timeline.png
+│   ├── system_architecture.png
+│   ├── qnx_rtos_architecture.png
+│   ├── thread_control_flow.png
+│   └── scheduling_timeline.png
 │
 └── results/
     ├── qnx_timing/
