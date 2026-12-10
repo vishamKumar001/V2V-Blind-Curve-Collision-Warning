@@ -7,12 +7,12 @@
 **Version:** 1.0.0  
 **Hackathon:** BlackBerry QNX – QNX Global Developer Hackathon 2026  
 **Category:** Automotive & Mobility  
-**Target Platform:** QNX Neutrino RTOS 8.0 (x86_64 QNX VM)  
+**Target Platform:** QNX Neutrino RTOS 8.0 (x86_64 processor in VMware)  
 **Host Platform:** Windows  
 **Development Environment:** QNX Momentics IDE, MATLAB R2025b  
 **Languages:** C, MATLAB  
-**Communication:** UDP  
-**Scheduling:** POSIX Threads – SCHED_FIFO
+**Communication:** UDP(User Datagram Protocol)  
+**Scheduling:** POSIX Threads – SCHED_FIFO(First-In, First-Out)
 
 ---
 
@@ -361,8 +361,6 @@ V2V-Blind-Curve-Collision-Warning/
 
 ```
 
-The `results/` directory is reserved for exported experimental logs, plots and supporting evidence.
-
 ## 10. Build and Execution Instructions
 
 ### 10.1 Development Requirements
@@ -532,6 +530,7 @@ Developed as an independent project for the **BlackBerry QNX – QNX Global Deve
 
 - QNX Neutrino RTOS 8.0
 - QNX Momentics IDE
+- VMware Workstation Pro
 - MATLAB R2025b
 - C programming language
 - UDP socket communication
