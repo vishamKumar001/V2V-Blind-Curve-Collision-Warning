@@ -2,7 +2,7 @@
 
 ### A QNX Neutrino RTOS-Based, Delay-Aware Vehicle-to-Vehicle Collision Prediction System
 
-![Project](docs/images/system_architecture.png)
+![Project](docs/BlindCurve_V2V_System_Block_Diagram_v1.0.png)
 
 **Version:** 1.0.0  
 **Hackathon:** BlackBerry QNX – QNX Global Developer Hackathon 2026  
@@ -58,7 +58,7 @@ The system consists of two major software components communicating through UDP.
 
 ### 3.1 Overall System Architecture
 
-![System Block Diagram](docs/images/system_architecture.png)
+![System Block Diagram](docs/BlindCurve_V2V_RTOS_1_Architecture_and_Synchronisation_v1.0.png)
 
 The MATLAB digital twin provides vehicle-state information to QNX. The QNX application processes the received information and transmits collision warnings, safety advisories and trajectory diagnostics back to MATLAB.
 
