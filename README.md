@@ -512,6 +512,32 @@ Developed as an independent project for the **BlackBerry QNX – QNX Global Deve
 
 **Licence:** See the repository's `LICENSE` file.
 
+## 15. References
+
+### 1. Research Papers
+
+1. P. Gupta, S. Gupta, T. Prakash, R. S. Baoni, and A. Grover, "A LoRa-Based V2I System for Collision Warning At Blind-Turn," *IEEE Sensors Letters*, vol. 10, no. 4, 2026. DOI: [10.1109/LSENS.2026.3667266](https://doi.org/10.1109/LSENS.2026.3667266).
+
+2. V. Srinivasan and K. A. Redmill, "Uncertainty-Aware Model Predictive Control for Cooperative Driving," *2026 IEEE Vehicular Networking Conference (VNC)*, 2026. DOI: [10.1109/VNC69225.2026.11629158](https://doi.org/10.1109/VNC69225.2026.11629158).
+
+3. R. Thumma and A. Aleem, "IoT-Enabled Ultrasonic Sensing and Bidirectional Alert System for Blind-Curve Accident Prevention," *IEEE Sensors Journal*, vol. 26, no. 6, pp. 9188–9197, 2026. DOI: [10.1109/JSEN.2026.3660961](https://doi.org/10.1109/JSEN.2026.3660961).
+
+4. "An Adaptive System for Two-Lane Overtaking Warning Integrating Visual Perception and Field-of-View Sharing," *2026 7th International Conference on Computer Vision, Image and Deep Learning (CVIDL)*, 2026. DOI: [10.1109/CVIDL70130.2026.11638015](https://doi.org/10.1109/CVIDL70130.2026.11638015).
+
+### 2. Technical Documentation
+
+1. [BlackBerry QNX – QNX Neutrino RTOS Documentation](https://www.qnx.com/developers/docs/).
+2. [MathWorks – MATLAB Documentation](https://www.mathworks.com/help/matlab/).
+3. [MathWorks – UDP Communication Documentation](https://www.mathworks.com/help/instrument/udp-interface.html).
+
+### 3. Development Platform
+
+- QNX Neutrino RTOS 8.0
+- QNX Momentics IDE
+- MATLAB R2025b
+- C programming language
+- UDP socket communication
+
 ---
 
 **Disclaimer:** This project is intended for research and demonstration purposes. It is not a certified automotive safety system and must not be used as a substitute for production vehicle safety systems.
