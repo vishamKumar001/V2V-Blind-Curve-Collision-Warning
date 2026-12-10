@@ -357,10 +357,8 @@ V2V-Blind-Curve-Collision-Warning/
 │   ├── thread_control_flow.png
 │   └── scheduling_timeline.png
 │
-└── results/
-    ├── qnx_timing/
-    ├── delay_compensation/
-    └── collision_scenarios/
+└── Digital Twin Images
+
 ```
 
 The `results/` directory is reserved for exported experimental logs, plots and supporting evidence.
