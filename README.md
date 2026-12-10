@@ -486,19 +486,8 @@ For additional QNX configuration and runtime settings, refer to [`qnx_rtos/READM
 - Capture and preserve the final end-to-end execution logs.
 - Complete the public repository build and installation verification.
 
-## 12. Current Limitations
 
-The current implementation is a software prototype.
-
-- No physical vehicle or embedded automotive hardware validation has been performed.
-- The QNX application currently supports two vehicles.
-- QNX advisory planning does not use a road map or lane-boundary model.
-- Uncertainty-aware pre-warning is available in offline MATLAB mode but is not integrated into the QNX implementation.
-- The collision threshold currently uses centre-to-centre separation rather than vehicle-body overlap.
-- QNX does not directly control steering or braking.
-- Timing observations from a virtual machine do not establish a hard real-time guarantee or automotive safety certification.
-
-## 13. Future Development
+## 12. Future Development
 
 The planned development priorities include:
 
@@ -511,7 +500,7 @@ The planned development priorities include:
 7. Integrating V2V communication hardware such as DSRC or C-V2X.
 8. Exploring hardware-in-the-loop testing and automotive ECU integration.
 
-## 14. Project Contribution
+## 13. Project Contribution
 
 The project demonstrates the integration of vehicle digital-twin simulation, real-time operating-system concepts, communication-delay compensation and trajectory-based collision prediction.
 
@@ -519,7 +508,7 @@ Its primary contribution is a QNX-based V2V collision-warning prototype that eva
 
 The system provides a software foundation for further research into reliable V2V collision warning under limited visibility and imperfect communication conditions.
 
-## 15. Acknowledgements and Licence
+## 14. Acknowledgements and Licence
 
 Developed as an independent project for the **BlackBerry QNX – QNX Global Developer Hackathon 2026**.
 
