@@ -158,15 +158,15 @@ The Constant Turn Rate and Velocity (CTRV) model estimates future vehicle positi
 
 For non-zero yaw rate:
 
-\[
+\
 x(t)=x_0+\frac{v}{\omega}
 [\sin(\theta_0+\omega t)-\sin\theta_0]
-\]
+\
 
-\[
+\
 y(t)=y_0-\frac{v}{\omega}
 [\cos(\theta_0+\omega t)-\cos\theta_0]
-\]
+\
 
 A straight-line model is used when the yaw rate approaches zero.
 
