@@ -160,7 +160,7 @@ For non-zero yaw rate:
 
 x\left(t\right)=x_{0}+\frac{v}{\omega }\left[\sin{\left({\theta }_{0}+\omega t\right)}-{\sin{\theta }}_{0}\right]
 
-y\left(t\right)=y_{0}-\frac{v}{\omega }\left[\cos{\left({\theta }_{0}+\omega t\right)}-{\cos{\theta }}_{0}\right]
+y(t)=y_0-\frac{v}{\omega} [\cos(\theta_0+\omega t)-\cos\theta_0] 
 
 A straight-line model is used when the yaw rate approaches zero.
 
