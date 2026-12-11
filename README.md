@@ -2,7 +2,7 @@
 
 ### A QNX Neutrino RTOS-Based, Delay-Aware Vehicle-to-Vehicle Collision Prediction System
 
-![Project](docs/BlindCurve_V2V_System_Block_Diagram_v1.0.png)
+![Project](docs/image.png)
 
 **Version:** 1.0.0  
 **Hackathon:** BlackBerry QNX – QNX Global Developer Hackathon 2026  
