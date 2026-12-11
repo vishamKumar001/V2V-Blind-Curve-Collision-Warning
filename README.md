@@ -520,6 +520,16 @@ Developed as an independent project for the **BlackBerry QNX – QNX Global Deve
 
 4. "An Adaptive System for Two-Lane Overtaking Warning Integrating Visual Perception and Field-of-View Sharing," *2026 7th International Conference on Computer Vision, Image and Deep Learning (CVIDL)*, 2026. DOI: [10.1109/CVIDL70130.2026.11638015](https://doi.org/10.1109/CVIDL70130.2026.11638015).
 
+5. "Trajectory Prediction for Autonomous Driving: Progress, Limitations, and Future Directions," *arXiv preprint*, 2025. arXiv: [2503.03262](https://arxiv.org/abs/2503.03262).
+
+6. "Vehicle Trajectory Prediction via Neural Fusion of Multiple EKF-Based Trajectory Candidates," *arXiv preprint*, 2026. arXiv: [2609.19813](https://arxiv.org/abs/2609.19813).
+
+7. "Multi-Modal Conformal Prediction Regions with Simple Structures by Optimizing Convex Shape Templates," *arXiv preprint*, 2023. arXiv: [2312.07434](https://arxiv.org/abs/2312.07434).
+
+8. "A Two-Stage Data Association Approach for 3D Multi-Object Tracking," *arXiv preprint*, 2021. arXiv: [2101.08684](https://arxiv.org/abs/2101.08684).
+
+9. D. I. Leon Cachott, C. Assi, M. J. Khabbaz, F. De Rango, et al., "V2V-Enhanced Collision Risk Prediction Beyond the Sensing Horizon Using Prefix-Based Temporal Modeling," *engrXiv preprint*, 2026. DOI: [10.31224/7438](https://doi.org/10.31224/7438).
+
 ### 2. Technical Documentation
 
 1. [BlackBerry QNX – QNX Neutrino RTOS Documentation](https://www.qnx.com/developers/docs/).
